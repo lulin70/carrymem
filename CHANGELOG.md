@@ -27,13 +27,14 @@ P1 follow-up after the v0.12.0-alpha assessment.
 
 ### Fixed
 
-- The nightly slow suite no longer fails on a transient SQLite lock in
-  `test_concurrent_thread_read_write` (issues #64, #65, #66). The nightly job
-  sets `CARRYMEM_SQLITE_BUSY_TIMEOUT_MS=30000`; the default stays 10s so the
-  e2e tests that join threads after 30s keep their old behavior. The threaded
-  stress tests in `tests/test_concurrent_access.py` use a 600s join and
-  deadlock guard in CI instead of 300s. A real deadlock still fails, because a
-  deadlocked join never finishes.
+- Nightly slow-suite lock failures (issues #64, #65, #66, #68, #69, #70, #71).
+  `_retry_on_busy` now makes 8 attempts with a capped, jittered backoff
+  (about 5s total). The previous 3 attempts ran out in 0.6s because the WAL
+  shm-lock path returns SQLITE_BUSY without a busy-handler wait.
+  `SQLITE_BUSY_TIMEOUT_MS` stays at 10s: the 2026-11-26 nightly set 30s and
+  the slow suite grew from 18 to 32 minutes, then hit the pytest timeout.
+  Slow-marked tests now have a 900s pytest timeout so the 600s deadlock guard
+  in `tests/test_concurrent_access.py` reports first.
 - MCP stdio server no longer blocks the stdin read loop while a tool runs.
   Each request now runs as a task, and `request_sampling` creates and awaits
   its future on the reader loop. Host sampling answers arrive before the

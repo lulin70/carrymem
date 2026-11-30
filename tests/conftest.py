@@ -1,8 +1,10 @@
 """Pytest configuration shared across all test modules.
 
-Auto-applies a longer timeout (600s) to slow-marked tests so they don't fail
+Auto-applies a longer timeout (900s) to slow-marked tests so they don't fail
 when running the full suite locally with --timeout=120. CI excludes slow tests
-via `-m "not slow"`, so this hook has no CI impact.
+via `-m "not slow"`, so this hook has no CI impact. The nightly slow suite owns
+the 600s deadlock guard in tests/test_concurrent_access.py, so the hard cap
+must sit above it to keep the guard's message.
 """
 
 import os
@@ -38,4 +40,4 @@ def pytest_collection_modifyitems(items):
     for item in items:
         slow_marker = item.get_closest_marker("slow")
         if slow_marker:
-            item.add_marker(pytest.mark.timeout(600))
+            item.add_marker(pytest.mark.timeout(900))

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import random
 import time
 from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, TypeVar
 
@@ -39,8 +40,14 @@ logger = logging.getLogger(__name__)
 #: backoff is the standard remedy. Matched by exception class NAME because the
 #: vector path runs on the pysqlite3 driver, whose exception classes are
 #: distinct from stdlib sqlite3.
-BUSY_RETRY_ATTEMPTS = 3
-_BUSY_RETRY_BASE_DELAY_SECONDS = 0.2
+#:
+#: Nightly 2026-11-28/29: three attempts ran out inside 0.6s because there was
+#: no busy-handler wait to absorb the window. Eight attempts with a capped
+#: backoff span about five seconds (0.1+0.2+0.4+0.8+1+1+1). Jitter keeps
+#: concurrent processes from retrying in lockstep.
+BUSY_RETRY_ATTEMPTS = 8
+_BUSY_RETRY_BASE_DELAY_SECONDS = 0.1
+_BUSY_RETRY_MAX_DELAY_SECONDS = 1.0
 
 _T = TypeVar("_T")
 
@@ -86,7 +93,11 @@ def _retry_on_busy(operation: Callable[[], _T], *, what: str, reset: Optional[Ca
                 raise
             if reset is not None:
                 reset()
-            delay = _BUSY_RETRY_BASE_DELAY_SECONDS * (2 ** (attempt - 1))
+            delay = min(
+                _BUSY_RETRY_BASE_DELAY_SECONDS * (2 ** (attempt - 1)),
+                _BUSY_RETRY_MAX_DELAY_SECONDS,
+            )
+            delay *= random.uniform(0.75, 1.25)
             logger.warning(
                 "Transient SQLite busy in %s (attempt %d/%d), retrying in %.1fs: %s",
                 what,
