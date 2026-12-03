@@ -27,6 +27,9 @@ P1 follow-up after the v0.12.0-alpha assessment.
 
 ### Fixed
 
+- The Dependabot job no longer fails on `minimatch`. The VSCode extension now
+  uses `@vscode/test-cli` 0.0.15 and `mocha` 11, which pull `glob` 13 and
+  `test-exclude` 8. All `minimatch` copies dedupe to 11.0.10.
 - Nightly slow-suite lock failures (issues #64, #65, #66, #68, #69, #70, #71).
   `_retry_on_busy` now makes 8 attempts with a capped, jittered backoff
   (about 5s total). The previous 3 attempts ran out in 0.6s because the WAL
