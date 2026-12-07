@@ -17,6 +17,10 @@ P1 follow-up after the v0.12.0-alpha assessment.
 
 ### Changed
 
+- `filelock` is 4.3.3 in `requirements-dev.txt` (was 4.2.1), which covers the
+  current filelock advisory. The pin was changed by hand: Dependabot's
+  regeneration of the file strips the `--index-url` mirror line and injects
+  Linux-only CUDA packages into the lock.
 - The nightly notifier now closes resolved issues. A green run closes every
   open `nightly-failure` issue with the run URL and the job results. A red run
   creates an issue that lists the failed jobs.
