@@ -7,6 +7,20 @@
 
 -r requirements.in
 
+# Platform-marked torch pins.
+#
+# sentence-transformers pulls torch. PyPI's Linux/Windows torch wheels bundle
+# about 40 CUDA/NVIDIA packages (cuda-toolkit, nvidia-cublas, nvidia-cusolver,
+# ...), so a lock compiled on Linux grows by 40 entries and fails to install on
+# macOS. The CPU wheels on PyTorch's index have no CUDA dependencies.
+#
+# The markers keep requirements-dev.txt installable on every platform and keep
+# the Linux regeneration free of CUDA packages (Dependabot PR #72).
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+torch==2.13.0 ; sys_platform == "darwin"
+torch==2.13.0+cpu ; sys_platform != "darwin"
+
 # [dev] extras — matches setup.py extras_require["dev"]
 black==26.10.1
 build>=0.10

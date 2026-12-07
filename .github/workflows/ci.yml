@@ -221,6 +221,30 @@ jobs:
       - name: Version consistency
         run: python3 scripts/check_version_consistency.py
 
+      - name: "Dev lock stays platform-neutral (blocking)"
+        continue-on-error: false
+        run: |
+          # requirements-dev.txt must stay usable on macOS and Linux:
+          #   - no Linux-only CUDA packages (a pip-compile run on Linux adds
+          #     about 40 of them; see Dependabot PR #72)
+          #   - both platform-marked torch pins present (a Linux-only
+          #     recompile drops the macOS pin, leaving macOS without torch)
+          status=0
+          if grep -nE '^(nvidia-|cuda-)' requirements-dev.txt; then
+            echo "FAIL: Linux-only CUDA packages found in requirements-dev.txt."
+            status=1
+          fi
+          if ! grep -qE '^torch==[^ ]+ ; sys_platform == "darwin"' requirements-dev.txt; then
+            echo 'FAIL: missing the macOS torch pin (; sys_platform == "darwin").'
+            status=1
+          fi
+          if ! grep -qE '^torch==[^ ]+ ; sys_platform != "darwin"' requirements-dev.txt; then
+            echo 'FAIL: missing the non-macOS torch pin (; sys_platform != "darwin").'
+            status=1
+          fi
+          [ "$status" -eq 0 ] && echo "OK: dev lock keeps both platform torch pins and no CUDA pins"
+          exit "$status"
+
       - name: "i18n docs consistency (blocking)"
         continue-on-error: false
         run: python3 scripts/check_i18n_docs.py

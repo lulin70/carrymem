@@ -17,6 +17,12 @@ P1 follow-up after the v0.12.0-alpha assessment.
 
 ### Changed
 
+- `requirements-dev.txt` now pins `torch` with platform markers:
+  `torch==2.13.0 ; sys_platform == "darwin"` and
+  `torch==2.13.0+cpu ; sys_platform != "darwin"`, built from PyTorch's CPU
+  index. PyPI's Linux/Windows torch wheel pulls about 40 CUDA/NVIDIA packages,
+  which is what polluted Dependabot PR #72. The CI lint job now fails if the
+  dev lock gains a `nvidia-`/`cuda-` pin or loses either torch marker.
 - `filelock` is 4.3.3 in `requirements-dev.txt` (was 4.2.1), which covers the
   current filelock advisory. The pin was changed by hand: Dependabot's
   regeneration of the file strips the `--index-url` mirror line and injects

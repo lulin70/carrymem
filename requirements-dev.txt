@@ -1,4 +1,7 @@
 --index-url https://pypi.tuna.tsinghua.edu.cn/simple
+# Linux/Windows torch wheels on PyPI bundle ~40 CUDA packages. The CPU wheels
+# have none, so the torch pins below carry platform markers. Keep them.
+--extra-index-url https://download.pytorch.org/whl/cpu
 
 aiosqlite==0.22.1
     # via -r requirements.in
@@ -329,7 +332,9 @@ tokenizers==0.22.2
     # via transformers
 toml==0.10.2
     # via pip-audit
-torch==2.13.0
+torch==2.13.0 ; sys_platform == "darwin"
+    # via sentence-transformers
+torch==2.13.0+cpu ; sys_platform != "darwin"
     # via sentence-transformers
 tqdm==4.69.0
     # via
