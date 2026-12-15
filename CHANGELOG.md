@@ -17,16 +17,19 @@ P1 follow-up after the v0.12.0-alpha assessment.
 
 ### Changed
 
+- `filelock` is 4.3.3 in both locks now. `requirements.txt` was still 4.2.1,
+  which left 30 open Dependabot alerts (fixed in 4.3.0). Both pins were changed
+  by hand: Dependabot's regeneration of the dev lock strips the `--index-url`
+  mirror line and injects Linux-only CUDA packages.
+- The VSCode extension pins `glob` to `^14.0.6` through the npm override, which
+  is the first release outside the current glob advisory. `mocha` 11.8.0
+  requires `glob@^10.5.0`, so the override is the only non-breaking path.
 - `requirements-dev.txt` now pins `torch` with platform markers:
   `torch==2.13.0 ; sys_platform == "darwin"` and
   `torch==2.13.0+cpu ; sys_platform != "darwin"`, built from PyTorch's CPU
   index. PyPI's Linux/Windows torch wheel pulls about 40 CUDA/NVIDIA packages,
   which is what polluted Dependabot PR #72. The CI lint job now fails if the
   dev lock gains a `nvidia-`/`cuda-` pin or loses either torch marker.
-- `filelock` is 4.3.3 in `requirements-dev.txt` (was 4.2.1), which covers the
-  current filelock advisory. The pin was changed by hand: Dependabot's
-  regeneration of the file strips the `--index-url` mirror line and injects
-  Linux-only CUDA packages into the lock.
 - The nightly notifier now closes resolved issues. A green run closes every
   open `nightly-failure` issue with the run URL and the job results. A red run
   creates an issue that lists the failed jobs.
