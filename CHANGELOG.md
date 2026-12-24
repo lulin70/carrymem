@@ -56,8 +56,9 @@ P1 follow-up after the v0.12.0-alpha assessment.
   `tomlkit` 0.15.3. The `requirements.txt` part is the exact pip-compile
   output that PR #74 produced.
 - The VSCode extension pins `semver` to `>=7.8.6` through the npm override.
-  The locked version was 7.8.5, which a Medium advisory covers. `glob`,
-  `minimatch` and `serialize-javascript` keep their versions.
+  The lock held 7.8.5, which a Medium advisory covers. GitHub auto-dismissed
+  that alert (#120), so this change is preventive. `glob`, `minimatch` and
+  `serialize-javascript` keep their versions.
 - The Dependabot job no longer fails on `minimatch`. The VSCode extension
   dropped the unused `@vscode/test-cli` devDependency: e2e tests run through
   `@vscode/test-electron`, so the package only added a vulnerable glob chain.

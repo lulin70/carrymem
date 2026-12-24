@@ -255,7 +255,24 @@ pip install carrymem[full]
    # 或使用 GitHub Dependabot / Snyk 等自动化工具
    ```
 
-3. **最小权限原则**
+3. **开发锁文件由人工维护（2026-12-24 起）**
+
+   `requirements-dev.txt` 与 `requirements-dev.in` 配对存在时，Dependabot 会在 Linux
+   上重跑 `pip-compile` 重生该锁文件。该流程会丢掉 `--index-url` 镜像行与 macOS 的
+   torch 平台标记，并注入约 40 个 CUDA/NVIDIA 包，因此 PR #72、#73、#74 都被
+   `Lint (Quality Gate)` 拦下。`pip-compile` 只输出单一平台，无法同时满足 macOS 与
+   Linux，所以该文件改为人工维护：
+
+   - `.github/dependabot.yml` 用 `exclude-paths` 排除该文件对，不再接受自动版本更新。
+   - 平台标记 `torch==2.13.0 ; sys_platform == "darwin"` 与
+     `torch==2.13.0+cpu ; sys_platform != "darwin"` 必须保留。
+   - 升级方式：在 macOS 上改 `requirements-dev.in` 后重跑 `pip-compile`，再手工补回
+     Linux 平台标记行；或直接按安全公告手工改版本号。
+   - 安全告警仍由依赖图产生，覆盖该文件。若 Dependabot 对该文件开出安全更新 PR，
+     不要直接合并：手工落地版本号，保留两行 torch 标记，然后跑 CI 的 lint 门禁。
+
+4. **最小权限原则**
+
    ```bash
    # 仅安装必要的扩展
    pip install carrymem  # 核心功能（PyYAML + cryptography）
