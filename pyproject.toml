@@ -24,7 +24,7 @@ classifiers = [
 ]
 dependencies = [
     "PyYAML>=5.0",
-    "cryptography>=50.0.0",
+    "cryptography>=51.0.1",
     "rich>=13.0",
 ]
 
