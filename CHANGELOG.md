@@ -89,6 +89,12 @@ P1 follow-up after the v0.12.0-alpha assessment.
 
 ### Verified
 
+- CI run `51497339864` (commit `c05a4a8`) passed all 12 jobs. The dev lock
+  installed on macOS and on Linux, so the platform markers hold. The `Lint
+  (Quality Gate)` job passed, so the guard accepts the hand-written lock.
+- Dependabot reports 0 open alerts after the push. The four alerts on
+  `requirements-dev.txt` and `requirements.txt` closed on rescan: two High for
+  `transformers`, one High and one Medium for `docutils`.
 - `tests/e2e/test_host_sampling_stdio.py` starts the real server over stdio and
   answers `sampling/createMessage`. Both cases pass: host answer →
   `tier="llm_enhanced"`; host error -32601 → `tier="rule_based"`.
