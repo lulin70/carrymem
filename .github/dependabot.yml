@@ -1,0 +1,30 @@
+version: 2
+
+# Dependabot keeps the production lock and the npm tree current.
+#
+# requirements-dev.txt is excluded on purpose. It pairs with
+# requirements-dev.in, so Dependabot regenerates it with pip-compile on Linux.
+# That run strips the `--index-url` line and the macOS torch pin (see PRs #72,
+# #73, #74), and it injects about 40 CUDA/NVIDIA packages. The file is
+# maintained by hand instead; the CI lint job guards it.
+#
+# Dependency alerts still cover every manifest, because they come from the
+# dependency graph, not from this file.
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    exclude-paths:
+      - "/requirements-dev.txt"
+      - "/requirements-dev.in"
+
+  - package-ecosystem: "npm"
+    directory: "/extensions/vscode-carrymem"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

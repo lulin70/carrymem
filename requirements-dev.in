@@ -4,6 +4,11 @@
 #
 # TD-014: dev lock includes everything in requirements.txt plus dev tooling.
 # Use: pip install -r requirements-dev.txt (or pip-sync requirements-dev.txt)
+#
+# Regenerate on macOS only. A Linux run drops the darwin torch pin and the
+# --index-url line, and adds the CUDA wheels (PRs #72, #73, #74).
+# .github/dependabot.yml excludes this file pair for the same reason.
+# Bump pins in requirements-dev.txt by hand, then run the CI lint gate.
 
 -r requirements.in
 
