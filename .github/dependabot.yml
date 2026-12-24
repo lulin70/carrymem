@@ -12,14 +12,17 @@ version: 2
 # dependency graph, not from this file. If Dependabot opens a security-update
 # PR for the dev lock, do not merge it: apply the pin change by hand and keep
 # both torch marker lines.
+#
+# exclude-paths globs are relative to `directory`, so write "requirements-dev.txt"
+# and not "/requirements-dev.txt". This option changes version updates only.
 updates:
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
       interval: "weekly"
     exclude-paths:
-      - "/requirements-dev.txt"
-      - "/requirements-dev.in"
+      - "requirements-dev.txt"
+      - "requirements-dev.in"
 
   - package-ecosystem: "npm"
     directory: "/extensions/vscode-carrymem"

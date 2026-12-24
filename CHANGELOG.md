@@ -23,7 +23,8 @@ P1 follow-up after the v0.12.0-alpha assessment.
   line (PRs #72, #73, #74). The dev lock is maintained by hand, and the CI lint
   gate still blocks a bad edit. Dependency alerts still cover the file. If a
   security-update PR names the dev lock, do not merge it: apply the pin change
-  by hand and keep both torch marker lines.
+  by hand and keep both torch marker lines. The globs are relative to
+  `directory`, and `exclude-paths` changes version updates only.
 - `filelock` is 4.3.3 in both locks now. `requirements.txt` was still 4.2.1,
   which left 30 open Dependabot alerts (fixed in 4.3.0). Both pins were changed
   by hand: Dependabot's regeneration of the dev lock strips the `--index-url`
