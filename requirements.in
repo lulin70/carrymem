@@ -10,7 +10,7 @@
 # transitive dependency from vulnerability alerting.
 
 # install_requires (core runtime)
-PyYAML>=5.0
+PyYAML>=6.0.5
 cryptography>=50.0.0
 rich>=13.0
 
