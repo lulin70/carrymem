@@ -153,7 +153,7 @@
     "@types/vscode": "^1.85.0",
     "@vscode/test-electron": "^2.4.0",
     "mocha": "^11.7.6",
-    "typescript": "^5.3.0"
+    "typescript": "^7.1.2"
   },
   "overrides": {
     "serialize-javascript": ">=7.1.3",
