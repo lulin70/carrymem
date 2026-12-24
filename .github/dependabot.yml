@@ -9,7 +9,9 @@ version: 2
 # maintained by hand instead; the CI lint job guards it.
 #
 # Dependency alerts still cover every manifest, because they come from the
-# dependency graph, not from this file.
+# dependency graph, not from this file. If Dependabot opens a security-update
+# PR for the dev lock, do not merge it: apply the pin change by hand and keep
+# both torch marker lines.
 updates:
   - package-ecosystem: "pip"
     directory: "/"

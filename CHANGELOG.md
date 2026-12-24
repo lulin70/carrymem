@@ -21,7 +21,9 @@ P1 follow-up after the v0.12.0-alpha assessment.
   `requirements-dev.in` from pip updates. Dependabot regenerates that pair with
   pip-compile on Linux, which drops the macOS torch pin and the `--index-url`
   line (PRs #72, #73, #74). The dev lock is maintained by hand, and the CI lint
-  gate still blocks a bad edit. Dependency alerts still cover the file.
+  gate still blocks a bad edit. Dependency alerts still cover the file. If a
+  security-update PR names the dev lock, do not merge it: apply the pin change
+  by hand and keep both torch marker lines.
 - `filelock` is 4.3.3 in both locks now. `requirements.txt` was still 4.2.1,
   which left 30 open Dependabot alerts (fixed in 4.3.0). Both pins were changed
   by hand: Dependabot's regeneration of the dev lock strips the `--index-url`
@@ -45,6 +47,17 @@ P1 follow-up after the v0.12.0-alpha assessment.
 
 ### Fixed
 
+- The security fixes from closed Dependabot PRs #73 and #74 are applied by
+  hand. `transformers` is 5.25.0 in both locks; this clears two High alerts.
+  `docutils` is 0.23.1 in the dev lock; this clears one High and one Medium
+  alert. The dev lock also gains the new `transformers` dependencies:
+  `huggingface-hub` 2.8.0, `tokenizers` 0.23.3, `hf-xet` 1.8.2, `kernels`
+  0.19.3, `httpx2` 2.18.1, `httpcore2` 2.18.1, `truststore` 0.10.5 and
+  `tomlkit` 0.15.3. The `requirements.txt` part is the exact pip-compile
+  output that PR #74 produced.
+- The VSCode extension pins `semver` to `>=7.8.6` through the npm override.
+  The locked version was 7.8.5, which a Medium advisory covers. `glob`,
+  `minimatch` and `serialize-javascript` keep their versions.
 - The Dependabot job no longer fails on `minimatch`. The VSCode extension
   dropped the unused `@vscode/test-cli` devDependency: e2e tests run through
   `@vscode/test-electron`, so the package only added a vulnerable glob chain.
