@@ -282,6 +282,38 @@ pip install carrymem[full]
    pip install carrymem[full]
    ```
 
+5. **2026-12-31 集中裁决 11 个 Dependabot PR**
+
+   `new-main` 启用了「分支必须与基线同步」（`strict: true`）。基线每变动一次，其余
+   开放 PR 立刻变 BEHIND，必须重新 rebase 并跑完整 CI 才能合并。因此批量合并不可行，
+   只能逐个「rebase → 重跑 → 判定 → 合并」。裁决结果：
+
+   | PR | 依赖 | 结论 | 依据 |
+   | --- | --- | --- | --- |
+   | #76 | pyyaml 6.0.3 → 6.0.5 | 已合并 | 14 项检查全绿 |
+   | #78 | cryptography 50.0.1 → 51.0.1 | 已合并 | 重跑后全绿；首轮红是偶发失败 |
+   | #79 | @types/vscode 1.118 → 1.146 | 已合并 | 重跑后全绿 |
+   | #80 | pre-commit ≥3.0 → ≥4.7.0 | 已合并 | 全绿 |
+   | #82 | pytest-mock ≥3.10 → ≥3.17.0 | 已合并 | 全绿 |
+   | #83 | setuptools-scm ≥10.2.1 → ≥10.3.4 | 已合并 | 全绿 |
+   | #85 | minimatch 11.0.10 → 11.0.31 | 已合并 | 全绿 |
+   | #77 | @vscode/test-electron 2.5.2 → 4.0.0 | 已合并 | 12/24 的 macOS 失败未复现，rebase 后全绿 |
+   | #75 | @types/node 18.19 → 26.6.12 | 已合并 | 首轮红是偶发失败，重跑后全绿 |
+   | #81 | mocha 11.8.0 → 12.0.3 | 挂起 | `TypeError: Mocha is not a constructor` |
+   | #84 | typescript 5.9.3 → 7.1.2 | 挂起 | TS2591/TS2593/TS7006，需 tsconfig 迁移 |
+
+   **挂起原因**：两条都要求改代码，不是版本号问题。
+
+   - mocha 12 改为具名导出，`test/runUnitTests.js:12` 与 `test/runTests.js:18` 仍在用
+     `const Mocha = require("mocha")`。改成 `const { Mocha } = require("mocha")` 后可解锁。
+   - TypeScript 7 不再自动加载 `@types/*`。`extensions/vscode-carrymem/tsconfig.json`
+     需补 `"types": ["node", "mocha", "vscode"]`，并修正
+     `src/carrymemClient.ts:52` 的隐式 `any`。
+
+   **偶发失败登记**：`tests/test_mutation_testing.py::test_mutation_14_concurrent_mutation_resistance`
+   在 CI 负载下会因 `Only 9/15 operations succeeded` 失败（#78、#75 首轮都因此变红），
+   重跑即绿。判定依赖本次 CI 时，先看该用例，再判依赖是否有问题。
+
 ### 代码安全规范
 
 ```python

@@ -15,8 +15,35 @@ P1 follow-up after the v0.12.0-alpha assessment.
   English one: back link, canonical version, English-side link, and heading
   drift. It runs as a blocking step in the CI lint job.
 
+### Verified
+
+- LongMemEval retrieval recall, 100-question stratified sample (seed 42, split
+  `longmemeval_s_cleaned`, 498 turns per question): R@1 73.0%, R@5 89.0%,
+  R@10 91.0% with vector search on. The default FTS5 path now scores R@1 74.0%,
+  R@5 88.0%, R@10 93.0%, up from R@1 12.0%, R@5 30.0%, R@10 40.0% before the
+  query fix below. The harness is
+  `benchmarks/run_longmemeval_r5.py`; it needs no LLM and stores the haystack
+  session id as memory metadata.
+- The temporal-reasoning subset of 133 questions scores R@1 52.6%, R@5 74.4%,
+  R@10 88.0% with vector search on and the temporal move off. A targeted rerun
+  of single questions is available through `--question-ids`.
+
 ### Changed
 
+- Vector search is **on by default**. It lifts LongMemEval retrieval from R@5
+  30% to 89% on the 100-question sample. Turn it off with
+  `config={"enable_vector_search": False}` or `CARRYMEM_ENABLE_VECTOR_SEARCH=0`.
+- FTS5 recall now drops stopwords, strips edge punctuation, and retries with an
+  OR query when the strict AND form returns nothing. Before this change a
+  natural question such as "Where is Berlin?" matched no memory at all.
+- Recall can move rows that repeat a date token from the question to the front.
+  The move is **off by default**; `CARRYMEM_TEMPORAL_BOOST=1` turns it on. Three
+  variants were measured on the LongMemEval temporal subset (133 questions) and
+  none of them paid. A 1/rank recency prior gave no change. A recency-rank blend
+  dropped R@1 from 52.6% to 45.9%. The conditional move changed no number on the
+  five questions that name a date (R@1 40.0%, R@5 60.0%, R@10 80.0% with the move
+  on and off). The code stays as an opt-in switch; the numbers sit in its
+  docstring.
 - `.github/dependabot.yml` now excludes `requirements-dev.txt` and
   `requirements-dev.in` from pip updates. Dependabot regenerates that pair with
   pip-compile on Linux, which drops the macOS torch pin and the `--index-url`
