@@ -239,11 +239,22 @@ class TestRuntimeToggle:
 class TestFacadeVectorSearchDefault:
     """Vector search is opt-in on the CarryMem facade (P1 performance fix)."""
 
-    def test_facade_defaults_to_off(self, tmp_path, monkeypatch):
+    def test_facade_defaults_to_on(self, tmp_path, monkeypatch):
         from carrymem import CarryMem
 
         monkeypatch.delenv("CARRYMEM_ENABLE_VECTOR_SEARCH", raising=False)
-        cm = CarryMem(db_path=str(tmp_path / "facade_off.db"))
+        cm = CarryMem(db_path=str(tmp_path / "facade_default.db"))
+        try:
+            assert cm._adapter is not None
+            assert cm._adapter.capabilities["vector_search"] is VECTOR_AVAILABLE
+        finally:
+            cm.close()
+
+    def test_env_disables_vector_search(self, tmp_path, monkeypatch):
+        from carrymem import CarryMem
+
+        monkeypatch.setenv("CARRYMEM_ENABLE_VECTOR_SEARCH", "0")
+        cm = CarryMem(db_path=str(tmp_path / "facade_disabled.db"))
         try:
             assert cm._adapter is not None
             assert cm._adapter.capabilities["vector_search"] is False

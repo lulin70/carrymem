@@ -7,6 +7,8 @@ from typing import Any, Dict, List
 
 from ...utils.language import _STOP_WORDS
 
+_TOKEN_EDGE_PUNCT = re.compile(r"^[^\w\u4e00-\u9fff]+|[^\w\u4e00-\u9fff]+$")
+
 _QUERY_EXPANSIONS = {
     "theme": ["dark mode", "light mode", "theme preference"],
     "database": ["postgresql", "mysql", "database selection", "database choice", "decided to use", "sqlite"],
@@ -136,21 +138,28 @@ class QueryBuilder:
         return result
 
     @staticmethod
-    def sanitize_fts_query(query: str) -> str:
-        """Sanitize a query string for FTS5 MATCH."""
-        from ...utils.language import has_cjk
+    def sanitize_fts_query(query: str, use_or: bool = False) -> str:
+        """Sanitize a query string for FTS5 MATCH.
 
-        tokens = query.strip().split()
-        sanitized = []
-        for token in tokens:
-            clean = token.replace('"', "").strip()
-            if not clean:
-                continue
-            if has_cjk(clean):
-                sanitized.append(clean)
-            else:
-                sanitized.append(f'"{clean}"')
-        return " ".join(sanitized)
+        Tokens lose their quotes, stopwords drop out, and the rest become
+        quoted phrases. Tokens join with a space (implicit AND) unless
+        ``use_or`` is true. The OR form is the recall fallback: a natural
+        question such as "What did I say about the move?" matches nothing
+        when every word must appear.
+        """
+        from ...utils.language import _STOP_WORDS, has_cjk
+
+        tokens = [token.replace('"', "").strip() for token in query.strip().split()]
+        # Punctuation must go: FTS5 tokenizes 'Berlin?' to nothing matchable,
+        # so a trailing '?' silently kills the token.
+        tokens = [_TOKEN_EDGE_PUNCT.sub("", token) for token in tokens]
+        tokens = [token for token in tokens if token]
+        meaningful = [t for t in tokens if t.lower() not in _STOP_WORDS and len(t) > 1]
+        keep = meaningful or tokens
+        if not keep:
+            return ""
+        parts = [t if has_cjk(t) else f'"{t}"' for t in keep]
+        return (" OR " if use_or else " ").join(parts)
 
 
 class QueryBuilderWithContext(QueryBuilder):

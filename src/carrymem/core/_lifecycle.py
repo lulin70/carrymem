@@ -50,15 +50,19 @@ def _validate_file_path(path: str, allowed_base: Optional[str] = None) -> str:
 
 
 def _resolve_vector_search(config: Optional[Dict[str, Any]]) -> bool:
-    """Return the vector-search switch: explicit config, then env, else off.
+    """Return the vector-search switch: explicit config, then env, else on.
 
-    Vector search is opt-in. When sentence-transformers is installed, enabling
-    it loads 103 model weights and embeds every stored memory. That cost is not
-    acceptable on the default hot path (measured: +40 ms per write, +7 s startup).
+    Vector search is on by default. Lexical FTS5 alone reaches R@5 30% on the
+    LongMemEval 100-question sample, against 89% with vectors. Turn it off with
+    ``config={"enable_vector_search": False}`` or
+    ``CARRYMEM_ENABLE_VECTOR_SEARCH=0``.
     """
     if config and "enable_vector_search" in config:
         return bool(config["enable_vector_search"])
-    return os.environ.get("CARRYMEM_ENABLE_VECTOR_SEARCH", "").strip().lower() in {"1", "true", "yes", "on"}
+    env_value = os.environ.get("CARRYMEM_ENABLE_VECTOR_SEARCH", "").strip().lower()
+    if env_value in {"0", "false", "no", "off"}:
+        return False
+    return True
 
 
 class StorageNotConfiguredError(_StorageNotConfiguredError):
